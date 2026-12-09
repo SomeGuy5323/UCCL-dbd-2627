@@ -11,5 +11,4 @@
 -- to subtract from the current one -- the first month should show NULL,
 -- there's nothing before it to compare against.
 
-SELECT NULL::date AS month, NULL::numeric AS monthly_revenue, NULL::numeric AS change_from_prev_month
-WHERE FALSE;
+

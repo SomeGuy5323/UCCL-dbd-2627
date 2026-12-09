@@ -7,6 +7,22 @@
 -- Expected columns: seller_id, seller_name, seller_state, total_revenue, state_rank
 -- Expected order: seller_state ASC, state_rank ASC
 
-SELECT NULL::text AS seller_id, NULL::text AS seller_name, NULL::text AS seller_state,
-       NULL::numeric AS total_revenue, NULL::bigint AS state_rank
-WHERE FALSE;
+WITH sellers_ranked AS (
+    SELECT 
+        s.seller_id, 
+        s.seller_name,
+        s.seller_state,
+        SUM(o.price) as total_revenue,
+        RANK() OVER(
+            PARTITION BY seller_state
+            ORDER BY SUM(o.price) DESC
+        ) as order_rank
+    FROM sellers s
+    JOIN order_items o ON o.seller_id = s.seller_id
+    GROUP BY s.seller_id
+    ORDER BY s.seller_state ASC, order_rank ASC
+
+)
+
+SELECT * FROM sellers_ranked
+WHERE order_rank <= 3;

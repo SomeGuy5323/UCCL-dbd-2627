@@ -1,4 +1,27 @@
+SELECT c.customer_unique_id, COUNT(o.order_id) AS total_orders
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+GROUP BY c.customer_unique_id;
 
+/*
+SELECT
+    c.customer_unique_id,
+    COUNT(c.customer_id) AS total_orders,
+    DENSE_RANK() OVER (ORDER BY COUNT(c.customer_id) DESC, customer_unique_id ASC) AS customer_rank
+FROM customers c
+GROUP BY c.customer_unique_id
+FETCH FIRST 10 ROWS ONLY
+*/
 
-
-SELECT publisher, COUNT(rentals) FROM whatever
+/*
+SELECT 
+    c.customer_unique_id,
+    o.order_id,
+    o.order_purchase_timestamp,
+    ROW_NUMBER() OVER(
+        PARTITION BY customer_unique_id
+        ORDER BY o.order_purchase_timestamp ASC
+    ) as row_number
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+*/
