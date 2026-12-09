@@ -21,7 +21,6 @@ WITH sellers_ranked AS (
     JOIN order_items o ON o.seller_id = s.seller_id
     GROUP BY s.seller_id
     ORDER BY s.seller_state ASC, order_rank ASC
-
 )
 
 SELECT * FROM sellers_ranked

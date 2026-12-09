@@ -14,6 +14,12 @@
 -- get a "plausible looking" but wrong page -- the query still runs fine,
 -- it just doesn't show what a real page 2 should show.
 
-SELECT NULL::text AS order_id, NULL::text AS customer_id,
-       NULL::text AS order_status, NULL::timestamp AS order_purchase_timestamp
-WHERE FALSE;
+SELECT 
+    o.order_id, 
+    o.customer_id, 
+    o.order_status,
+    o.order_purchase_timestamp
+FROM orders o
+ORDER BY order_purchase_timestamp DESC
+OFFSET 20
+FETCH NEXT 20 ROWS ONLY
