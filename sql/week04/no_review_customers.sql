@@ -28,11 +28,14 @@ SELECT c.customer_id, c.customer_name, COUNT(o.order_id) as orders_without_revie
 FROM orders o
 JOIN customers c ON c.customer_id = o.customer_id
 LEFT JOIN order_reviews r ON r.order_id = o.order_id
-WHERE r.review_id IS NULL
+WHERE NOT EXISTS (
+    -- gotta make that if you have left a review you are disqaulified
+)
 GROUP BY c.customer_id
 ORDER BY orders_without_review DESC --, c.customer_name ASC (I would've added this, but task specifies only one thing)
 FETCH FIRST 20 ROWS ONLY; 
 
 
 
+-- confused if I should be using customer_id or unique one 
 
