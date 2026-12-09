@@ -36,5 +36,3 @@
 -- what a join against ~1M ungrouped rows actually costs, and whether an
 -- index on geolocation's zip column changes anything.
 
-SELECT NULL::text AS order_id, NULL::numeric AS distance_km
-WHERE FALSE;

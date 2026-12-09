@@ -12,7 +12,8 @@
 -- you need to do about that before grouping, not after your counts look
 -- suspiciously high.
 
-SELECT NULL::text AS payment_type, NULL::bigint AS payment_count
-WHERE FALSE;
+SELECT payment_type, COUNT(*) as payment_count FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_count DESC;
 
 

@@ -23,10 +23,30 @@
 -- into `orders` so it doesn't fail on a duplicate order_id (e.g. delete the
 -- demo order first, or use ON CONFLICT DO NOTHING) -- the grader resets the
 -- database between runs, but you'll want that for local testing too.
+/* 
+CREATE TABLE orders (
+    order_id                       TEXT PRIMARY KEY,
+    customer_id                    TEXT NOT NULL REFERENCES customers(customer_id),
+    order_status                   TEXT NOT NULL,
+    order_purchase_timestamp       TIMESTAMP NOT NULL,
+    order_approved_at              TIMESTAMP,
+    order_delivered_carrier_date   TIMESTAMP,
+    order_delivered_customer_date  TIMESTAMP,
+    order_estimated_delivery_date  TIMESTAMP NOT NULL
+);
+*/
+-- subquery
+
+SELECT customer_id FROM customers ORDER BY customer_id LIMIT 1
+--      -- order_status 'processing', order_purchase_timestamp now(),
+--      order_estimated_delivery_date now() + interval '14 days',
+--      using order_id 'order_demo_001'
 
 BEGIN;
 
 -- TODO: INSERT INTO orders (...) VALUES (...);
+    INSERT INTO orders (order_id, customer_id, order_status, order_purchase_timestamp, order_estimated_delivery_date)
+    VALUES ('order_demo_001',something,'processing',now(),now() + interval '14 days');
 
 SAVEPOINT before_items;
 

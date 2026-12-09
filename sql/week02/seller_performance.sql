@@ -7,6 +7,18 @@
 -- Expected columns: seller_id, seller_name, items_sold, avg_review_score
 -- Expected order: items_sold DESC
 
-SELECT NULL::text AS seller_id, NULL::text AS seller_name,
-       NULL::bigint AS items_sold, NULL::numeric AS avg_review_score
-WHERE FALSE;
+
+
+
+SELECT o.seller_id, s.seller_name, COUNT(*) as items_sold, AVG(r.review_score) as avg_review_score
+FROM order_items o
+JOIN sellers s ON o.seller_id = s.seller_id
+JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY o.seller_id, s.seller_name
+HAVING COUNT(*) >= 2
+ORDER BY items_sold DESC;
+
+
+
+
+
