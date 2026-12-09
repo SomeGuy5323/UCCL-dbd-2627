@@ -25,3 +25,16 @@ SELECT
 FROM customers c
 JOIN orders o ON o.customer_id = c.customer_id
 */
+
+/*
+SELECT 
+    c.customer_unique_id,
+    o.order_id,
+    o.order_purchase_timestamp,
+    LEAD(o.order_purchase_timestamp) OVER (
+        PARTITION BY c.customer_unique_id
+        ORDER BY o.order_purchase_timestamp
+    )
+FROM customers c
+JOIN orders o ON o.customer_id = c.customer_id
+*/
