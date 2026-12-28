@@ -16,12 +16,14 @@ WITH sellers_ranked AS (
         RANK() OVER(
             PARTITION BY seller_state
             ORDER BY SUM(o.price) DESC
-        ) as order_rank
+        ) as state_rank
     FROM sellers s
     JOIN order_items o ON o.seller_id = s.seller_id
     GROUP BY s.seller_id
-    ORDER BY s.seller_state ASC, order_rank ASC
+    ORDER BY s.seller_state ASC, state_rank ASC
 )
 
 SELECT * FROM sellers_ranked
-WHERE order_rank <= 3;
+WHERE state_rank <= 3;
+
+-- task says state_rank, so yeah, quick change

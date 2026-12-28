@@ -10,6 +10,23 @@
 
 -- TODO: CREATE OR REPLACE VIEW seller_summary AS ...
 
-SELECT NULL::text AS seller_id, NULL::text AS seller_name, NULL::bigint AS items_sold,
-       NULL::numeric AS total_revenue, NULL::numeric AS avg_review_score
-WHERE FALSE;
+
+
+CREATE OR REPLACE VIEW seller_summary AS
+SELECT 
+    s.seller_id, 
+    s.seller_name, 
+    COUNT(*) as items_sold,
+    SUM(o.price) as total_revenue,
+    AVG(r.review_score) as avg_review_score
+FROM order_items o
+JOIN sellers s ON o.seller_id = s.seller_id
+JOIN order_reviews r ON r.order_id = o.order_id
+GROUP BY s.seller_id;
+
+
+SELECT * FROM seller_summary
+ORDER BY total_revenue DESC;
+
+
+-- TO-DO issue with avg and sum, potentially orders have mutiple reviews, which could fuck with the count 

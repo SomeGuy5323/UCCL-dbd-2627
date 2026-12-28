@@ -15,12 +15,12 @@
 SELECT 
     date_trunc('month', o.order_purchase_timestamp) as month,
     SUM(i.price) as monthly_revenue,
-    LAG(i.price) OVER(
+    SUM(i.price) - LAG(SUM(i.price)) OVER(
         ORDER BY date_trunc('month', o.order_purchase_timestamp) ASC
     ) as change_from_prev_month
 FROM orders o
 JOIN order_items i ON i.order_id = o.order_id 
-GROUP BY month, i.price;
+GROUP BY month
+ORDER BY month ASC;
 
 
--- still need to subtract the values 

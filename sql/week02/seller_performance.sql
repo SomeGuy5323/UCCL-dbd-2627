@@ -19,6 +19,6 @@ HAVING COUNT(*) >= 2
 ORDER BY items_sold DESC;
 
 
-
-
+-- TO DO items_sold might not mean count the rows but mean count all the items sold since some orders have 2 items sold per order
+-- order reviews might not be right aswell since orders can have mutiple reviews
 
