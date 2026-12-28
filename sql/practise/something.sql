@@ -37,4 +37,34 @@ SELECT
     )
 FROM customers c
 JOIN orders o ON o.customer_id = c.customer_id
+
+
+SELECT m.first_name, m.last_name 
+FROM member m 
+WHERE m.id IN (
+    SELECT member_id FROM rental
+    WHERE game_id IN (
+        SELECT id FROM game
+        WHERE category = 'Strategy'
+)
+)
+
+
+
+SELECT m.first_name, m.last_name, m.email
+FROM member m
+WHERE NOT EXISTS (
+    SELECT * FROM rental r
+    WHERE r.member_id = m.id
+)
+
+
+SELECT g.title, g.category 
+FROM game g
+WHERE g.id NOT IN (
+    SELECT r.game_id FROM rental r
+)
+
 */
+
+

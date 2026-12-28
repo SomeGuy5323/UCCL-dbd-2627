@@ -27,15 +27,16 @@ just wanted to try */
 SELECT c.customer_id, c.customer_name, COUNT(o.order_id) as orders_without_review
 FROM orders o
 JOIN customers c ON c.customer_id = o.customer_id
-LEFT JOIN order_reviews r ON r.order_id = o.order_id
 WHERE NOT EXISTS (
-    -- gotta make that if you have left a review you are disqaulified
+    SELECT *
+    FROM order_reviews r
+    WHERE r.order_id = o.order_id
 )
-GROUP BY c.customer_id
+GROUP BY c.customer_id, c.customer_name
 ORDER BY orders_without_review DESC --, c.customer_name ASC (I would've added this, but task specifies only one thing)
 FETCH FIRST 20 ROWS ONLY; 
 
 
 
 -- confused if I should be using customer_id or unique one 
-
+-- task says customer_id, so I'm gonna do that and not unique_customer_id

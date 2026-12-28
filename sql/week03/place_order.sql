@@ -37,7 +37,7 @@ CREATE TABLE orders (
 */
 -- subquery
 
-SELECT customer_id FROM customers ORDER BY customer_id LIMIT 1
+SELECT customer_id FROM customers ORDER BY customer_id LIMIT 1;
 --      -- order_status 'processing', order_purchase_timestamp now(),
 --      order_estimated_delivery_date now() + interval '14 days',
 --      using order_id 'order_demo_001'
@@ -45,12 +45,68 @@ SELECT customer_id FROM customers ORDER BY customer_id LIMIT 1
 BEGIN;
 
 -- TODO: INSERT INTO orders (...) VALUES (...);
-    INSERT INTO orders (order_id, customer_id, order_status, order_purchase_timestamp, order_estimated_delivery_date)
-    VALUES ('order_demo_001',something,'processing',now(),now() + interval '14 days');
+
+INSERT INTO orders (
+    order_id,
+    customer_id,
+    order_status,
+    order_purchase_timestamp,
+    order_estimated_delivery_date
+)
+VALUES ('order_demo_001',
+(SELECT customer_id FROM customers ORDER BY customer_id LIMIT 1), 
+'processing', 
+NOW(), -- return current date and time
+NOW() + INTERVAL '14 days')
+ON CONFLICT (order_id) DO NOTHING; 
 
 SAVEPOINT before_items;
 
+
+
+INSERT INTO order_items (
+    order_id,
+    order_item_id,
+    product_id,
+    seller_id,
+    shipping_limit_date,
+    price,
+    freight_value
+)
+VALUES
+(
+    'order_demo_001',
+    1,
+    (SELECT product_id FROM products LIMIT 1),
+    (SELECT seller_id FROM sellers LIMIT 1),
+    NOW() + INTERVAL '14 days',
+    100.00,
+    10.00
+);
+
+
+
 -- TODO: INSERT INTO order_items (...) VALUES (...), (...);
+
+INSERT INTO order_items (
+    order_id,
+    order_item_id,
+    product_id,
+    seller_id,
+    shipping_limit_date,
+    price,
+    freight_value
+)
+VALUES
+(
+    'order_demo_001',
+    2,
+    (SELECT product_id FROM products LIMIT 1),
+    (SELECT seller_id FROM sellers LIMIT 1),
+    NOW() + INTERVAL '14 days',
+    150.00,
+    15.00
+);
 
 COMMIT;
 
