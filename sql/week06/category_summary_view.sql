@@ -9,7 +9,6 @@
 -- TODO: CREATE OR REPLACE VIEW category_summary AS ...
 
 
-DROP VIEW IF EXISTS category_summary;
 CREATE OR REPLACE VIEW category_summary as 
 SELECT 
     l.product_category_name_english,

@@ -47,7 +47,7 @@ BEGIN
     CREATE ROLE app_district_admin NOLOGIN;
   END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_admin') THEN
-    CREATE ROLE app_admin NOLOGIN;
+    CREATE ROLE app_admin NOLOGIN BYPASSRLS; -- BYPASSRLS is een simpele keyword dat je kunt toevoegen en dan gaat het gewoon de RLS regels niet toepassen op deze role. dit is gemakkelijk en simpel
   END IF;
 END $$;
 
@@ -66,11 +66,42 @@ DROP POLICY IF EXISTS admin_all_orders ON orders;
 --     WHERE c.customer_unique_id = current_setting('app.current_person_id', true)
 --   ));
 
+
+-- ALTER ROLE app_admin NOLOGIN BYPASSRLS; -- kmoest eenmalig ALTER doen gezien door eerdere IF NOT EXISTS de vorige admin geen BYPASSRLS heeft en dit dan ook blijft
+
+CREATE POLICY customer_own_orders 
+ON orders FOR SELECT 
+TO app_customer
+USING (
+customer_id IN (
+  SELECT c.customer_id FROM customers c 
+  WHERE c.customer_unique_id = current_setting('app.current_person_id', true)
+) -- copy paste from assigment?
+);
+
 -- TODO: CREATE POLICY district_admin_orders ON orders FOR SELECT TO app_district_admin
 --   USING (customer_id IN (
 --     SELECT c.customer_id FROM customers c
 --     WHERE c.customer_state = current_setting('app.current_district', true)
 --   ));
+
+CREATE POLICY district_admin_orders ON orders FOR SELECT TO app_district_admin
+  USING (customer_id IN(
+    SELECT c.customer_id FROM customers c
+    WHERE c.customer_state = current_setting('app.current_district', true)
+  ));
+
+/*
+CREATE POLICY admin_all_orders
+ON orders FOR SELECT 
+TO app_admin
+USING ( --
+  TRUE
+);
+
+om ook de andere optie uit te proberen heb ik dit ook gebprobeerd, mijn voorkeur gaat naar BYPASSRLS gezien de simplifiteit.
+Maar je kunt ook een policy maken voor admin om consitent te blijven.
+*/
 
 -- app_admin needs to see everything -- either add a permissive policy for
 -- app_admin with USING (true), or research BYPASSRLS. Either is fine;
