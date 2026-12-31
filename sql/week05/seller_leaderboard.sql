@@ -25,5 +25,3 @@ WITH sellers_ranked AS (
 
 SELECT * FROM sellers_ranked
 WHERE state_rank <= 3;
-
--- task says state_rank, so yeah, quick change

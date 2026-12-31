@@ -66,7 +66,16 @@ WHERE g.id NOT IN (
     SELECT r.game_id FROM rental r
 )
 
+
+DO $$
+DECLARE 
+    age INTEGER;
+BEGIN 
+    age := 25;
+    RAISE NOTICE 'Age: %' age;
+    RAISE NOTICE 'lool'
+END
+$$ LANGUAGE plpgsql;
+
+
 */
-
-
-

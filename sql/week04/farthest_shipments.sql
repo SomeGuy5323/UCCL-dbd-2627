@@ -36,3 +36,35 @@
 -- what a join against ~1M ungrouped rows actually costs, and whether an
 -- index on geolocation's zip column changes anything.
 
+WITH geo as (
+    -- gemiddelde per locatie per postcode
+    -- anders krijg je dubbele rijen bij de join
+    SELECT geolocation_zip_code_prefix as zip_code_prefix, AVG(geolocation_lat) as lat, AVG(geolocation_lng) as lng
+    FROM geolocation
+    GROUP BY geolocation_zip_code_prefix
+),
+
+seller_per_order as (
+    SELECT order_id, MIN(seller_id) as seller_id
+    FROM order_items
+    GROUP BY order_id
+)
+
+SELECT
+    o.order_id,
+    ROUND(
+        6371 * ACOS(
+            LEAST(1.0, COS(RADIANS(g.lat)) * COS(RADIANS(ge.lat)) * COS(RADIANS(ge.lng - g.lng)) + SIN(RADIANS(g.lat)) * SIN(RADIANS(ge.lat)))            
+        )::numeric,1) as distance_km -- ::numeric is hier nodig wegens een rare double precision error
+FROM orders o
+JOIN seller_per_order so ON o.order_id = so.order_id
+JOIN sellers s ON so.seller_id = s.seller_id
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN geo g ON s.seller_zip_code_prefix = g.zip_code_prefix
+JOIN geo ge ON c.customer_zip_code_prefix = ge.zip_code_prefix
+ORDER BY distance_km DESC
+FETCH FIRST 10 ROWS ONLY;
+
+
+
+

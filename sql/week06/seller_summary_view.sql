@@ -16,6 +16,13 @@ CREATE OR REPLACE VIEW seller_summary AS
 WITH seller_stats as (
     SELECT o.seller_id, COUNT(*) as items_sold, SUM(o.price) as total_revenue FROM order_items o 
     GROUP BY o.seller_id
+),
+
+seller_reviews as (
+    SELECT o.seller_id, AVG(r.review_score) as avg_review_score
+    FROM order_items o
+    JOIN order_reviews r ON o.order_id = r.order_id
+    GROUP BY o.seller_id
 )
 
 SELECT 
@@ -23,22 +30,12 @@ SELECT
     s.seller_name, 
     i.items_sold,
     i.total_revenue,
-    AVG(r.review_score)
-
-    
+    r.avg_review_score
 FROM seller_stats i
 JOIN sellers s ON i.seller_id = s.seller_id
-JOIN order_items o ON i.seller_id = o.seller_id
-JOIN order_reviews r ON o.order_id = r.order_id
-
-GROUP BY i.seller_id, s.seller_name, i.items_sold, i.total_revenue;
+JOIN seller_reviews r ON i.seller_id = r.seller_id;
 
 
 SELECT * FROM seller_summary
 ORDER BY total_revenue DESC;
 
--- still not right
-
-
--- TO-DO issue with avg and sum, potentially orders have mutiple reviews, which could fuck with the count 
--- solution is to seperate and isolate.
